@@ -1,9 +1,5 @@
 export async function GET() {
-  return Response.json({
-    status: 'ok',
-    ts:     Date.now(),
-    env:    process.env.NODE_ENV,
-    app:    'wealthforge-waitlist',
-    klaviyo: !!(process.env.KLAVIYO_API_KEY && process.env.KLAVIYO_LIST_ID),
-  });
+  // Minimal health check — no env names, no config status, no timestamps.
+  // Prevents information leakage that aids reconnaissance.
+  return Response.json({ status: 'ok' });
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, CSSProperties, FormEvent } from 'react';
+import { useState, useEffect, useRef, CSSProperties, FormEvent, useCallback } from 'react';
 
 /* ── Design Tokens ────────────────────────────────────────────────────────── */
 const T = {
@@ -38,21 +38,28 @@ function getBandLabel(score: number) {
 /* ── Animated counter hook ────────────────────────────────────────────────── */
 function useCountUp(target: number, duration = 2200, delay = 700) {
   const [val, setVal] = useState(0);
+  const rafRef = useRef<number>(0);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   useEffect(() => {
-    let start: number | null = null;
-    let raf: number;
-    const timeout = setTimeout(() => {
+    timeoutRef.current = setTimeout(() => {
+      let start: number | null = null;
       const step = (ts: number) => {
         if (!start) start = ts;
         const prog = Math.min((ts - start) / duration, 1);
         const eased = 1 - Math.pow(1 - prog, 3); // ease-out cubic
         setVal(Math.round(eased * target));
-        if (prog < 1) raf = requestAnimationFrame(step);
+        if (prog < 1) rafRef.current = requestAnimationFrame(step);
       };
-      raf = requestAnimationFrame(step);
+      rafRef.current = requestAnimationFrame(step);
     }, delay);
-    return () => { clearTimeout(timeout); cancelAnimationFrame(raf); };
+
+    return () => {
+      if (timeoutRef.current !== null) clearTimeout(timeoutRef.current);
+      cancelAnimationFrame(rafRef.current);
+    };
   }, [target, duration, delay]);
+
   return val;
 }
 
@@ -73,6 +80,12 @@ function markSubmitted(): void {
 
 /* ── Success screen ───────────────────────────────────────────────────────── */
 function SuccessView({ email }: { email: string }) {
+  // Defense-in-depth: React auto-escapes JSX text, but sanitize user input
+  // in case this is later refactored to use dangerouslySetInnerHTML or a template.
+  const safeEmail = email.replace(/[<>&"']/g, (ch) => ({
+    '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#x27;',
+  }[ch]!));
+
   return (
     <div style={{
       minHeight: '100vh', background: T.bg,
@@ -90,7 +103,7 @@ function SuccessView({ email }: { email: string }) {
           You&apos;re on the list.
         </h2>
         <p style={{ color: T.textMuted, lineHeight: 1.75, fontSize: 15 }}>
-          We&apos;ll notify <strong style={{ color: T.text }}>{email}</strong> when
+          We&apos;ll notify <strong style={{ color: T.text }}>{safeEmail}</strong> when
           WealthForge opens. Your score journey starts soon.
         </p>
         <div style={{
@@ -135,6 +148,7 @@ export default function WaitlistPage() {
     // Client-side rate limit
     if (!canSubmit()) {
       setError('Too fast — please wait a moment before trying again.');
+      inputRef.current?.focus();
       return;
     }
 
@@ -164,6 +178,7 @@ export default function WaitlistPage() {
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Something went wrong — please try again.';
       setError(message);
+      inputRef.current?.focus();
     } finally {
       setLoading(false);
     }
@@ -190,7 +205,7 @@ export default function WaitlistPage() {
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         position: 'sticky', top: 0,
         background: `${T.bg}EE`, backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', zIndex: 100,
-      }} role="banner">
+      }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
           <div style={{
             width: 26, height: 26, background: T.gold, borderRadius: 6,
@@ -225,7 +240,7 @@ export default function WaitlistPage() {
             fontFamily: T.serif,
             fontSize: 'clamp(80px, 16vw, 120px)',
             fontWeight: 700, color: T.gold, lineHeight: 1, letterSpacing: '-0.02em',
-          }} aria-live="polite" aria-label={`Wealth score: ${score}`}>
+          }} aria-label={`Wealth score: ${TARGET_SCORE}`}>
             {score}
           </div>
           <div style={{ ...chip, marginTop: 10 }}>
@@ -294,7 +309,7 @@ export default function WaitlistPage() {
         {/* Email form — proper <form> for accessibility */}
         <form onSubmit={handleSubmit} style={{ maxWidth: 440, margin: '0 auto 16px' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <label htmlFor="waitlist-email" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)' }}>
+            <label htmlFor="waitlist-email" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' }}>
               Email address
             </label>
             <input
@@ -379,7 +394,7 @@ export default function WaitlistPage() {
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         flexWrap: 'wrap', gap: 8,
       }} role="contentinfo">
-        <span style={{ fontSize: 11, color: T.textDim, fontFamily: T.mono }}>© 2025 WEALTHFORGE</span>
+        <span style={{ fontSize: 11, color: T.textDim, fontFamily: T.mono }}>© {new Date().getFullYear()} WEALTHFORGE</span>
         <span style={{ fontSize: 11, color: T.textDim, fontFamily: T.mono }}>JOINWEALTHFORGE.COM</span>
       </footer>
     </div>
