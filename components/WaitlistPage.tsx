@@ -190,7 +190,7 @@ export default function WaitlistPage() {
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         position: 'sticky', top: 0,
         background: `${T.bg}EE`, backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', zIndex: 100,
-      }} role="banner">
+      }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
           <div style={{
             width: 26, height: 26, background: T.gold, borderRadius: 6,

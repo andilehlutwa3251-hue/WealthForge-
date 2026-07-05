@@ -20,14 +20,16 @@ const nextConfig = {
             key: 'Content-Security-Policy',
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval'",  // Next.js requires unsafe-inline/eval in dev
-              "style-src 'self' 'unsafe-inline'",                 // Next.js CSS requires unsafe-inline
+              "script-src 'self' 'unsafe-inline'",
+              "style-src 'self' 'unsafe-inline'",
               "font-src 'self'",
               "img-src 'self' data:",
-              "connect-src 'self' https://a.klaviyo.com",         // Klaviyo API
-              "frame-ancestors 'none'",                           // Equivalent to X-Frame-Options: DENY
+              "connect-src 'self' https://a.klaviyo.com",
+              "frame-ancestors 'none'",
               "base-uri 'self'",
               "form-action 'self'",
+              "object-src 'none'",
+              "upgrade-insecure-requests",
             ].join('; '),
           },
         ],

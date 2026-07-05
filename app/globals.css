@@ -17,20 +17,6 @@
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; padding: 0; }
 
-/* ── Font display override: prevent invisible text (FOIT) ── */
-@font-face {
-  font-family: 'Playfair Display';
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Syne';
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Space Mono';
-  font-display: swap;
-}
-
 /* ── CSS Custom Properties (single source of truth) ── */
 :root {
   --wf-bg:         #07070A;
