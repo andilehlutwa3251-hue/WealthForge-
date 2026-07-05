@@ -1,0 +1,59 @@
+/* Playfair Display — serif display font */
+@import '@fontsource/playfair-display/400.css';
+@import '@fontsource/playfair-display/400-italic.css';
+@import '@fontsource/playfair-display/700.css';
+@import '@fontsource/playfair-display/700-italic.css';
+
+/* Syne — geometric sans for UI */
+@import '@fontsource/syne/400.css';
+@import '@fontsource/syne/600.css';
+@import '@fontsource/syne/700.css';
+
+/* Space Mono — monospaced for data / numbers */
+@import '@fontsource/space-mono/400.css';
+@import '@fontsource/space-mono/700.css';
+
+/* Reset */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; padding: 0; }
+
+/* ── Font display override: prevent invisible text (FOIT) ── */
+@font-face {
+  font-family: 'Playfair Display';
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Syne';
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Space Mono';
+  font-display: swap;
+}
+
+/* ── CSS Custom Properties (single source of truth) ── */
+:root {
+  --wf-bg:         #07070A;
+  --wf-bg-card:    #0E0E12;
+  --wf-border:     #1C1C24;
+  --wf-border-gold:#C9A84C44;
+  --wf-gold:       #C9A84C;
+  --wf-gold-dim:   #C9A84C18;
+  --wf-text:       #F0EDE6;
+  --wf-text-muted: #888880;
+  --wf-text-dim:   #3C3C44;
+  --wf-mono:       'Space Mono', monospace;
+  --wf-serif:      'Playfair Display', serif;
+  --wf-sans:       'Syne', sans-serif;
+}
+
+/* ── Focus-visible styles for accessibility ── */
+:focus-visible {
+  outline: 2px solid var(--wf-gold);
+  outline-offset: 2px;
+}
+
+/* ── Smooth scrolling ── */
+html {
+  scroll-behavior: smooth;
+}
