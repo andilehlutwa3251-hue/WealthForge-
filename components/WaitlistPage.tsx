@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, CSSProperties, FormEvent } from 'react';
+import Link from 'next/link';
 
 /* ── Design Tokens ────────────────────────────────────────────────────────── */
 const T = {
@@ -199,10 +200,31 @@ export default function WaitlistPage() {
           }} aria-hidden="true">W</div>
           <span style={{ fontWeight: 700, letterSpacing: '0.06em', fontSize: 14 }}>WealthForge</span>
         </div>
-        <span style={{
-          fontSize: 10, color: T.gold, fontFamily: T.mono, letterSpacing: '0.12em',
-          border: `1px solid ${T.borderGold}`, padding: '4px 10px', borderRadius: 20,
-        }}>COMING SOON</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <Link
+            href="/academy"
+            style={{
+              fontSize: 10, color: T.textMuted, fontFamily: T.mono,
+              letterSpacing: '0.1em', textDecoration: 'none',
+              border: `1px solid ${T.border}`, padding: '4px 10px', borderRadius: 20,
+              transition: 'color 0.15s, border-color 0.15s',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.color = T.gold;
+              e.currentTarget.style.borderColor = T.borderGold;
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.color = T.textMuted;
+              e.currentTarget.style.borderColor = T.border;
+            }}
+          >
+            ACADEMY →
+          </Link>
+          <span style={{
+            fontSize: 10, color: T.gold, fontFamily: T.mono, letterSpacing: '0.12em',
+            border: `1px solid ${T.borderGold}`, padding: '4px 10px', borderRadius: 20,
+          }}>COMING SOON</span>
+        </div>
       </nav>
 
       {/* ── Hero ── */}
